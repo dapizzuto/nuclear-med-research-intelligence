@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuclear Med Research Intelligence</title>
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue-dark:   #0a2540;
+      --blue-mid:    #1a4a7a;
+      --blue-light:  #2d7dd2;
+      --teal:        #0d9488;
+      --teal-light:  #14b8a6;
+      --teal-bg:     #f0fdfa;
+      --white:       #ffffff;
+      --gray-50:     #f8fafc;
+      --gray-100:    #f1f5f9;
+      --gray-200:    #e2e8f0;
+      --gray-400:    #94a3b8;
+      --gray-600:    #475569;
+      --gray-800:    #1e293b;
+      --red:         #dc2626;
+      --red-bg:      #fef2f2;
+      --amber:       #d97706;
+      --amber-bg:    #fffbeb;
+      --green:       #059669;
+      --green-bg:    #ecfdf5;
+      --radius:      10px;
+      --shadow-sm:   0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+      --shadow-md:   0 4px 12px rgba(0,0,0,.10), 0 2px 4px rgba(0,0,0,.06);
+      --shadow-lg:   0 10px 30px rgba(0,0,0,.12), 0 4px 8px rgba(0,0,0,.06);
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--gray-100);
+      color: var(--gray-800);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── Header ───────────────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-mid) 60%, var(--teal) 100%);
+      color: var(--white);
+      padding: 0 24px;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 64px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -.3px;
+      white-space: nowrap;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,.15);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+    }
+    .logo-sub { font-size: .7rem; font-weight: 400; opacity: .75; display: block; letter-spacing: .5px; }
+
+    /* Settings toggle */
+    #settings-btn {
+      background: rgba(255,255,255,.15);
+      border: 1px solid rgba(255,255,255,.25);
+      color: var(--white);
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: .85rem;
+      font-weight: 500;
+      display: flex; align-items: center; gap: 6px;
+      transition: background .2s;
+      white-space: nowrap;
+    }
+    #settings-btn:hover { background: rgba(255,255,255,.25); }
+
+    /* ── Settings Panel ───────────────────────────────────────── */
+    #settings-panel {
+      display: none;
+      background: var(--white);
+      border-bottom: 2px solid var(--teal-light);
+      box-shadow: var(--shadow-md);
+    }
+    #settings-panel.open { display: block; }
+    .settings-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 24px;
+    }
+    .settings-inner h3 {
+      font-size: .9rem;
+      font-weight: 600;
+      color: var(--blue-mid);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+    }
+    .settings-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .settings-row label {
+      font-size: .85rem;
+      font-weight: 500;
+      color: var(--gray-600);
+      white-space: nowrap;
+    }
+    .settings-row input[type="password"],
+    .settings-row input[type="text"] {
+      flex: 1;
+      min-width: 260px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 6px;
+      font-size: .9rem;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .settings-row input:focus { border-color: var(--teal); }
+    .settings-save-btn {
+      background: var(--teal);
+      color: var(--white);
+      border: none;
+      padding: 8px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: .85rem;
+      font-weight: 600;
+      transition: background .2s;
+    }
+    .settings-save-btn:hover { background: var(--teal-light); }
+    .api-status {
+      font-size: .8rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+    .api-status.ok  { background: var(--green-bg); color: var(--green); }
+    .api-status.err { background: var(--red-bg); color: var(--red); }
+    .api-status.none { background: var(--gray-100); color: var(--gray-400); }
+
+    /* ── Tab Navigation ───────────────────────────────────────── */
+    .tab-nav-wrap {
+      background: var(--white);
+      border-bottom: 2px solid var(--gray-200);
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-nav {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      padding: 0 24px;
+      gap: 4px;
+    }
+    .tab-btn {
+      padding: 14px 22px;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      font-size: .9rem;
+      font-weight: 600;
+      color: var(--gray-400);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: color .2s, border-color .2s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--blue-light); }
+    .tab-btn.active {
+      color: var(--teal);
+      border-bottom-color: var(--teal);
+    }
+    .tab-badge {
+      font-size: .7rem;
+      background: var(--teal-bg);
+      color: var(--teal);
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+
+    /* ── Main Content ─────────────────────────────────────────── */
+    main {
+      max-width: 1100px;
+      margin: 32px auto;
+      padding: 0 24px 60px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Section Title ────────────────────────────────────────── */
+    .section-title {
+      margin-bottom: 24px;
+    }
+    .section-title h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--blue-dark);
+      margin-bottom: 4px;
+    }
+    .section-title p {
+      font-size: .9rem;
+      color: var(--gray-600);
+    }
+
+    /* ── Search Box ───────────────────────────────────────────── */
+    .search-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      border: 1.5px solid var(--gray-200);
+      margin-bottom: 28px;
+    }
+    .search-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+    .search-field {
+      flex: 1;
+      min-width: 240px;
+    }
+    .search-field label {
+      display: block;
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--gray-600);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+    }
+    .search-field input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 7px;
+      font-size: .95rem;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .search-field input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(13,148,136,.12);
+    }
+    .run-btn {
+      padding: 10px 28px;
+      background: linear-gradient(135deg, var(--teal), var(--blue-light));
+      color: var(--white);
+      border: none;
+      border-radius: 7px;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity .2s, transform .1s;
+      white-space: nowrap;
+    }
+    .run-btn:hover { opacity: .9; }
+    .run-btn:active { transform: scale(.97); }
+    .run-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* ── Progress / Spinner ───────────────────────────────────── */
+    .progress-wrap {
+      display: none;
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-sm);
+      border: 1.5px solid var(--gray-200);
+      margin-bottom: 28px;
+      text-align: center;
+    }
+    .progress-wrap.visible { display: block; }
+    .spinner {
+      width: 44px; height: 44px;
+      border: 4px solid var(--gray-200);
+      border-top-color: var(--teal);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .progress-steps { list-style: none; text-align: left; max-width: 420px; margin: 0 auto; }
+    .progress-steps li {
+      padding: 6px 0;
+      font-size: .88rem;
+      color: var(--gray-400);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .progress-steps li.done { color: var(--green); }
+    .progress-steps li.active { color: var(--teal); font-weight: 600; }
+    .step-icon { font-size: 1rem; width: 20px; text-align: center; }
+
+    /* ── Error Banner ─────────────────────────────────────────── */
+    .error-banner {
+      display: none;
+      background: var(--red-bg);
+      border: 1.5px solid #fca5a5;
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      font-size: .9rem;
+      color: var(--red);
+    }
+    .error-banner.visible { display: flex; align-items: flex-start; gap: 10px; }
+    .error-banner strong { font-weight: 700; }
+
+    /* ── Results ──────────────────────────────────────────────── */
+    .results-wrap { display: none; }
+    .results-wrap.visible { display: block; }
+
+    /* Paper card */
+    .papers-grid {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .paper-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1.5px solid var(--gray-200);
+      transition: box-shadow .2s, border-color .2s;
+    }
+    .paper-card:hover { box-shadow: var(--shadow-md); border-color: var(--teal-light); }
+    .paper-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .paper-title {
+      font-size: .95rem;
+      font-weight: 600;
+      color: var(--blue-dark);
+      line-height: 1.4;
+    }
+    .pmid-badge {
+      background: var(--teal-bg);
+      color: var(--teal);
+      font-size: .72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      white-space: nowrap;
+      text-decoration: none;
+      border: 1px solid var(--teal-light);
+      transition: background .2s;
+    }
+    .pmid-badge:hover { background: var(--teal-light); color: var(--white); }
+    .paper-authors {
+      font-size: .8rem;
+      color: var(--gray-600);
+      margin-bottom: 8px;
+    }
+    .paper-abstract {
+      font-size: .83rem;
+      color: var(--gray-600);
+      line-height: 1.55;
+      border-top: 1px solid var(--gray-100);
+      padding-top: 10px;
+      margin-top: 6px;
+    }
+    .paper-abstract.collapsed {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .toggle-abstract {
+      font-size: .78rem;
+      color: var(--teal);
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px 0;
+      font-weight: 600;
+    }
+    .toggle-abstract:hover { text-decoration: underline; }
+
+    /* Analysis card */
+    .analysis-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      border: 1.5px solid var(--teal-light);
+      margin-bottom: 28px;
+    }
+    .analysis-card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .analysis-icon {
+      width: 36px; height: 36px;
+      background: var(--teal-bg);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .analysis-card-header h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--blue-dark);
+    }
+    .analysis-card-header span {
+      font-size: .78rem;
+      color: var(--gray-400);
+    }
+    .analysis-body {
+      font-size: .9rem;
+      color: var(--gray-800);
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+    .analysis-body h1, .analysis-body h2, .analysis-body h3 {
+      color: var(--blue-dark);
+      margin: 14px 0 6px;
+      font-size: 1rem;
+    }
+    .analysis-body strong { color: var(--blue-mid); }
+
+    /* Trial card */
+    .trial-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1.5px solid var(--gray-200);
+      margin-bottom: 12px;
+      transition: box-shadow .2s, border-color .2s;
+    }
+    .trial-card:hover { box-shadow: var(--shadow-md); border-color: var(--blue-light); }
+    .trial-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .trial-title {
+      font-size: .93rem;
+      font-weight: 600;
+      color: var(--blue-dark);
+      line-height: 1.4;
+    }
+    .trial-badges { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+    .badge {
+      font-size: .7rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .badge-recruiting  { background: var(--green-bg); color: var(--green); border: 1px solid #6ee7b7; }
+    .badge-active      { background: var(--teal-bg); color: var(--teal); border: 1px solid var(--teal-light); }
+    .badge-completed   { background: var(--gray-100); color: var(--gray-600); border: 1px solid var(--gray-200); }
+    .badge-phase       { background: #eff6ff; color: var(--blue-light); border: 1px solid #bfdbfe; }
+    .badge-other       { background: var(--amber-bg); color: var(--amber); border: 1px solid #fcd34d; }
+    .trial-meta {
+      font-size: .8rem;
+      color: var(--gray-600);
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .trial-meta span { display: flex; align-items: center; gap: 4px; }
+    .trial-link {
+      font-size: .8rem;
+      color: var(--blue-light);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .trial-link:hover { text-decoration: underline; }
+
+    /* Hot topic card */
+    .hot-topic-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-sm);
+      border: 1.5px solid var(--gray-200);
+      margin-bottom: 16px;
+      transition: box-shadow .2s;
+    }
+    .hot-topic-card:hover { box-shadow: var(--shadow-md); }
+    .hot-topic-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+    .topic-rank {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--teal), var(--blue-light));
+      color: var(--white);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .topic-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--blue-dark);
+    }
+    .topic-count {
+      margin-left: auto;
+      background: var(--teal-bg);
+      color: var(--teal);
+      font-size: .78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--teal-light);
+      white-space: nowrap;
+    }
+    .topic-papers { margin-top: 10px; }
+    .topic-paper-link {
+      display: block;
+      font-size: .82rem;
+      color: var(--gray-600);
+      padding: 4px 0;
+      text-decoration: none;
+      border-bottom: 1px solid var(--gray-100);
+      transition: color .15s;
+    }
+    .topic-paper-link:last-child { border-bottom: none; }
+    .topic-paper-link:hover { color: var(--teal); }
+
+    /* Stats row */
+    .stats-row {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .stat-chip {
+      background: var(--white);
+      border: 1.5px solid var(--gray-200);
+      border-radius: 8px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-chip-icon { font-size: 1.2rem; }
+    .stat-chip-val { font-size: 1.3rem; font-weight: 800; color: var(--teal); }
+    .stat-chip-label { font-size: .75rem; color: var(--gray-600); font-weight: 500; }
+
+    /* ── Footer ───────────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: .78rem;
+      color: var(--gray-400);
+      border-top: 1px solid var(--gray-200);
+    }
+    footer a { color: var(--teal); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── Responsive ───────────────────────────────────────────── */
+    @media (max-width: 640px) {
+      .header-inner { height: auto; padding: 12px 0; flex-wrap: wrap; }
+      .tab-btn { padding: 12px 14px; font-size: .82rem; }
+      .tab-badge { display: none; }
+      main { padding: 0 14px 40px; margin-top: 20px; }
+      .search-row { flex-direction: column; }
+      .run-btn { width: 100%; justify-content: center; }
+    }
+
+    /* ── Markdown-like rendering for analysis ─────────────────── */
+    .md-render h2 { font-size: 1.05rem; font-weight: 700; color: var(--blue-dark); margin: 18px 0 8px; border-bottom: 2px solid var(--teal-bg); padding-bottom: 4px; }
+    .md-render h3 { font-size: .95rem; font-weight: 700; color: var(--blue-mid); margin: 14px 0 6px; }
+    .md-render p  { margin-bottom: 10px; }
+    .md-render ul, .md-render ol { padding-left: 20px; margin-bottom: 10px; }
+    .md-render li { margin-bottom: 4px; }
+    .md-render strong { color: var(--blue-mid); }
+    .md-render em { color: var(--gray-600); }
+    .md-render code { background: var(--gray-100); padding: 1px 5px; border-radius: 4px; font-size: .85em; }
+    .md-render blockquote { border-left: 3px solid var(--teal); padding-left: 12px; color: var(--gray-600); margin: 10px 0; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     HEADER
+═══════════════════════════════════════════════════════════════ -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">☢️</div>
+      <div>
+        Nuclear Med Research Intelligence
+        <span class="logo-sub">PubMed · ClinicalTrials · Claude AI</span>
+      </div>
+    </div>
+    <button id="settings-btn" onclick="toggleSettings()">⚙️ API Settings</button>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SETTINGS PANEL
+═══════════════════════════════════════════════════════════════ -->
+<div id="settings-panel">
+  <div class="settings-inner">
+    <h3>🔑 API Configuration</h3>
+    <div class="settings-row">
+      <label for="claude-key">Claude API Key</label>
+      <input type="password" id="claude-key" placeholder="sk-ant-api03-..." autocomplete="off" />
+      <button class="settings-save-btn" onclick="saveSettings()">Save &amp; Validate</button>
+      <span id="api-status" class="api-status none">Not configured</span>
+    </div>
+    <p style="font-size:.78rem;color:var(--gray-400);margin-top:10px;">
+      Key is stored only in your browser's sessionStorage and never sent anywhere except Anthropic's API.
+      PubMed and ClinicalTrials.gov are public APIs — no key required.
+    </p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     TAB NAVIGATION
+═══════════════════════════════════════════════════════════════ -->
+<div class="tab-nav-wrap">
+  <nav class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('gap')" id="tab-gap">
+      🔬 Gap Finder <span class="tab-badge">PubMed + AI</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('reg')" id="tab-reg">
+      📋 Regulatory Tracker <span class="tab-badge">ClinicalTrials + AI</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('hot')" id="tab-hot">
+      🔥 Hot Topic Detector <span class="tab-badge">Auto + AI</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MAIN
+═══════════════════════════════════════════════════════════════ -->
+<main>
+
+  <!-- ─── TAB 1: GAP FINDER ────────────────────────────────────── -->
+  <div class="tab-panel active" id="panel-gap">
+    <div class="section-title">
+      <h2>🔬 Research Gap Finder</h2>
+      <p>Retrieve the 10 most recent PubMed papers on your query, then let Claude identify research gaps and open questions.</p>
+    </div>
+
+    <div class="search-card">
+      <div class="search-row">
+        <div class="search-field">
+          <label for="gap-query">PubMed Search Query</label>
+          <input type="text" id="gap-query" placeholder="e.g. FAPI-PET therapy response, 177Lu-PSMA dosimetry…"
+                 onkeydown="if(event.key==='Enter') runGapFinder()" />
+        </div>
+        <button class="run-btn" id="gap-btn" onclick="runGapFinder()">
+          <span>▶ Analyze</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="progress-wrap" id="gap-progress">
+      <div class="spinner"></div>
+      <p style="font-weight:600;color:var(--gray-600);margin-bottom:14px;">Retrieving data…</p>
+      <ul class="progress-steps" id="gap-steps">
+        <li id="gs1"><span class="step-icon">○</span> Querying PubMed E-Search…</li>
+        <li id="gs2"><span class="step-icon">○</span> Fetching paper details (E-Fetch)…</li>
+        <li id="gs3"><span class="step-icon">○</span> Sending abstracts to Claude for gap analysis…</li>
+        <li id="gs4"><span class="step-icon">○</span> Rendering results…</li>
+      </ul>
+    </div>
+
+    <div class="error-banner" id="gap-error">
+      <span>⚠️</span><div id="gap-error-msg"></div>
+    </div>
+
+    <div class="results-wrap" id="gap-results">
+      <div class="stats-row" id="gap-stats"></div>
+      <div id="gap-papers"></div>
+      <div class="analysis-card" id="gap-analysis-card">
+        <div class="analysis-card-header">
+          <div class="analysis-icon">🧠</div>
+          <div>
+            <h3>Claude Gap Analysis</h3>
+            <span>Based exclusively on the papers retrieved above</span>
+          </div>
+        </div>
+        <div class="analysis-body md-render" id="gap-analysis-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── TAB 2: REGULATORY TRACKER ───────────────────────────── -->
+  <div class="tab-panel" id="panel-reg">
+    <div class="section-title">
+      <h2>📋 Regulatory Tracker</h2>
+      <p>Search ClinicalTrials.gov for active studies on a radiopharmaceutical, then get an AI-powered regulatory status synthesis.</p>
+    </div>
+
+    <div class="search-card">
+      <div class="search-row">
+        <div class="search-field">
+          <label for="reg-query">Radiopharmaceutical / Drug Name</label>
+          <input type="text" id="reg-query" placeholder="e.g. 177Lu-PSMA, FAPI-74, Lutetium, Actinium-225…"
+                 onkeydown="if(event.key==='Enter') runRegTracker()" />
+        </div>
+        <button class="run-btn" id="reg-btn" onclick="runRegTracker()">
+          <span>▶ Search Trials</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="progress-wrap" id="reg-progress">
+      <div class="spinner"></div>
+      <p style="font-weight:600;color:var(--gray-600);margin-bottom:14px;">Searching ClinicalTrials.gov…</p>
+      <ul class="progress-steps" id="reg-steps">
+        <li id="rs1"><span class="step-icon">○</span> Calling ClinicalTrials.gov API v2…</li>
+        <li id="rs2"><span class="step-icon">○</span> Parsing trial data…</li>
+        <li id="rs3"><span class="step-icon">○</span> Sending trial data to Claude for regulatory synthesis…</li>
+        <li id="rs4"><span class="step-icon">○</span> Rendering results…</li>
+      </ul>
+    </div>
+
+    <div class="error-banner" id="reg-error">
+      <span>⚠️</span><div id="reg-error-msg"></div>
+    </div>
+
+    <div class="results-wrap" id="reg-results">
+      <div class="stats-row" id="reg-stats"></div>
+      <div id="reg-trials"></div>
+      <div class="analysis-card" id="reg-analysis-card">
+        <div class="analysis-card-header">
+          <div class="analysis-icon">📊</div>
+          <div>
+            <h3>Claude Regulatory Synthesis</h3>
+            <span>Based exclusively on the ClinicalTrials.gov data retrieved above</span>
+          </div>
+        </div>
+        <div class="analysis-body md-render" id="reg-analysis-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── TAB 3: HOT TOPIC DETECTOR ───────────────────────────── -->
+  <div class="tab-panel" id="panel-hot">
+    <div class="section-title">
+      <h2>🔥 Hot Topic Detector</h2>
+      <p>Automatically scans PubMed for the most active nuclear medicine research topics in the last 90 days and identifies emerging trends.</p>
+    </div>
+
+    <div class="search-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div>
+          <p style="font-size:.9rem;font-weight:600;color:var(--gray-800);">Predefined nuclear medicine topic queries (last 90 days)</p>
+          <p style="font-size:.8rem;color:var(--gray-400);margin-top:2px;">
+            Scans: FAPI-PET · 177Lu-PSMA · alpha-emitter therapy · theranostics · radiomics · AI nuclear medicine · PSMA-PET prostate · neuroendocrine tumor PRRT · checkpoint inhibitor combination · radiopharmaceutical dosimetry
+          </p>
+        </div>
+        <button class="run-btn" id="hot-btn" onclick="runHotTopics()">
+          <span>▶ Detect Hot Topics</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="progress-wrap" id="hot-progress">
+      <div class="spinner"></div>
+      <p style="font-weight:600;color:var(--gray-600);margin-bottom:14px;">Scanning PubMed for hot topics…</p>
+      <ul class="progress-steps" id="hot-steps">
+        <li id="hs1"><span class="step-icon">○</span> Querying 10 predefined topic searches on PubMed…</li>
+        <li id="hs2"><span class="step-icon">○</span> Fetching recent papers for each topic…</li>
+        <li id="hs3"><span class="step-icon">○</span> Ranking topics by publication volume…</li>
+        <li id="hs4"><span class="step-icon">○</span> Sending data to Claude for trend analysis…</li>
+        <li id="hs5"><span class="step-icon">○</span> Rendering results…</li>
+      </ul>
+    </div>
+
+    <div class="error-banner" id="hot-error">
+      <span>⚠️</span><div id="hot-error-msg"></div>
+    </div>
+
+    <div class="results-wrap" id="hot-results">
+      <div class="stats-row" id="hot-stats"></div>
+      <div id="hot-topics-list"></div>
+      <div class="analysis-card" id="hot-analysis-card">
+        <div class="analysis-card-header">
+          <div class="analysis-icon">🔥</div>
+          <div>
+            <h3>Claude Trend Analysis</h3>
+            <span>Emerging trends in nuclear medicine — last 90 days</span>
+          </div>
+        </div>
+        <div class="analysis-body md-render" id="hot-analysis-body"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Nuclear Med Research Intelligence &nbsp;|&nbsp;
+  Data from <a href="https://pubmed.ncbi.nlm.nih.gov" target="_blank">PubMed</a>,
+  <a href="https://clinicaltrials.gov" target="_blank">ClinicalTrials.gov</a>,
+  <a href="https://www.anthropic.com" target="_blank">Anthropic Claude</a> &nbsp;|&nbsp;
+  No data is stored server-side &nbsp;|&nbsp; For research use only
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ── Constants ──────────────────────────────────────────────── */
+const PUBMED_BASE   = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/';
+const CT_BASE       = 'https://clinicaltrials.gov/api/v2/studies';
+const CLAUDE_BASE   = 'https://api.anthropic.com/v1/messages';
+const CLAUDE_MODEL  = 'claude-sonnet-4-5';   // latest available via API
+
+const HOT_QUERIES = [
+  { label: 'FAPI-PET imaging',             query: 'FAPI PET imaging nuclear medicine' },
+  { label: '177Lu-PSMA therapy',           query: '177Lu PSMA therapy prostate cancer' },
+  { label: 'Alpha-emitter therapy',        query: 'alpha emitter radiopharmaceutical therapy actinium bismuth' },
+  { label: 'Theranostics',                 query: 'theranostics radiopharmaceutical theranostic' },
+  { label: 'Radiomics nuclear medicine',   query: 'radiomics nuclear medicine PET SPECT' },
+  { label: 'AI in nuclear medicine',       query: 'artificial intelligence deep learning nuclear medicine PET' },
+  { label: 'PSMA-PET prostate cancer',     query: 'PSMA PET prostate cancer staging' },
+  { label: 'PRRT neuroendocrine tumors',   query: 'PRRT peptide receptor radionuclide therapy neuroendocrine' },
+  { label: 'Immunotherapy combination',    query: 'checkpoint inhibitor radiopharmaceutical combination therapy' },
+  { label: 'Dosimetry radiopharmaceutical',query: 'dosimetry radiopharmaceutical personalized treatment planning' },
+];
+
+/* ── Settings ───────────────────────────────────────────────── */
+function toggleSettings() {
+  const p = document.getElementById('settings-panel');
+  p.classList.toggle('open');
+  const k = sessionStorage.getItem('claude_key');
+  if (k) document.getElementById('claude-key').value = k;
+}
+
+function saveSettings() {
+  const key = document.getElementById('claude-key').value.trim();
+  if (!key) { setApiStatus('err', 'No key entered'); return; }
+  sessionStorage.setItem('claude_key', key);
+  setApiStatus('ok', 'Key saved ✓');
+}
+
+function setApiStatus(type, msg) {
+  const el = document.getElementById('api-status');
+  el.className = 'api-status ' + type;
+  el.textContent = msg;
+}
+
+function getClaudeKey() {
+  return sessionStorage.getItem('claude_key') || '';
+}
+
+/* ── Tab switching ──────────────────────────────────────────── */
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+/* ── Progress helpers ───────────────────────────────────────── */
+function showProgress(prefix) {
+  document.getElementById(prefix + '-progress').classList.add('visible');
+  document.getElementById(prefix + '-error').classList.remove('visible');
+  document.getElementById(prefix + '-results').classList.remove('visible');
+}
+function hideProgress(prefix) {
+  document.getElementById(prefix + '-progress').classList.remove('visible');
+}
+function setStep(id, state) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = state;
+  const icon = el.querySelector('.step-icon');
+  if (state === 'done')   icon.textContent = '✓';
+  else if (state === 'active') icon.textContent = '⟳';
+  else icon.textContent = '○';
+}
+function showError(prefix, msg) {
+  hideProgress(prefix);
+  const el = document.getElementById(prefix + '-error');
+  el.classList.add('visible');
+  document.getElementById(prefix + '-error-msg').innerHTML = '<strong>Error:</strong> ' + escHtml(msg);
+}
+function showResults(prefix) {
+  hideProgress(prefix);
+  document.getElementById(prefix + '-results').classList.add('visible');
+}
+
+/* ── Utility ────────────────────────────────────────────────── */
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+function markdownToHtml(md) {
+  if (!md) return '';
+  let html = escHtml(md);
+  // Headers
+  html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+  html = html.replace(/^## (.+)$/gm,  '<h2>$1</h2>');
+  html = html.replace(/^# (.+)$/gm,   '<h2>$1</h2>');
+  // Bold / italic
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\*(.+?)\*/g,     '<em>$1</em>');
+  // Blockquote
+  html = html.replace(/^&gt; (.+)$/gm, '<blockquote>$1</blockquote>');
+  // Unordered list
+  html = html.replace(/^[-•] (.+)$/gm, '<li>$1</li>');
+  html = html.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+  // Numbered list
+  html = html.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+  // Code
+  html = html.replace(/`(.+?)`/g, '<code>$1</code>');
+  // Paragraphs (double newline)
+  html = html.replace(/\n\n/g, '</p><p>');
+  html = '<p>' + html + '</p>';
+  // Clean up empty paragraphs
+  html = html.replace(/<p>\s*<\/p>/g, '');
+  html = html.replace(/<p>(<h[23]>)/g, '$1');
+  html = html.replace(/(<\/h[23]>)<\/p>/g, '$1');
+  html = html.replace(/<p>(<ul>)/g, '$1');
+  html = html.replace(/(<\/ul>)<\/p>/g, '$1');
+  html = html.replace(/<p>(<blockquote>)/g, '$1');
+  html = html.replace(/(<\/blockquote>)<\/p>/g, '$1');
+  return html;
+}
+
+/* ── PubMed helpers ─────────────────────────────────────────── */
+async function pubmedSearch(query, maxResults = 10, daysBack = null) {
+  let url = `${PUBMED_BASE}esearch.fcgi?db=pubmed&term=${encodeURIComponent(query)}&retmax=${maxResults}&sort=date&retmode=json`;
+  if (daysBack) {
+    const d = new Date();
+    d.setDate(d.getDate() - daysBack);
+    const mindate = d.toISOString().slice(0,10).replace(/-/g,'/');
+    url += `&mindate=${mindate}&datetype=pdat`;
+  }
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(`PubMed E-Search HTTP ${resp.status}`);
+  const data = await resp.json();
+  const ids = data?.esearchresult?.idlist || [];
+  const count = parseInt(data?.esearchresult?.count || '0', 10);
+  return { ids, count };
+}
+
+async function pubmedFetch(ids) {
+  if (!ids.length) return [];
+  const url = `${PUBMED_BASE}efetch.fcgi?db=pubmed&id=${ids.join(',')}&retmode=xml`;
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(`PubMed E-Fetch HTTP ${resp.status}`);
+  const xml = await resp.text();
+  return parsePubMedXML(xml);
+}
+
+function parsePubMedXML(xml) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xml, 'text/xml');
+  const articles = doc.querySelectorAll('PubmedArticle');
+  const results = [];
+
+  articles.forEach(art => {
+    const pmid = art.querySelector('PMID')?.textContent || '';
+    const title = art.querySelector('ArticleTitle')?.textContent || 'No title';
+
+    // Authors
+    const authorNodes = art.querySelectorAll('Author');
+    const authors = Array.from(authorNodes).slice(0, 5).map(a => {
+      const last  = a.querySelector('LastName')?.textContent || '';
+      const fore  = a.querySelector('ForeName')?.textContent || '';
+      const coll  = a.querySelector('CollectiveName')?.textContent || '';
+      return coll || (last + (fore ? ' ' + fore.charAt(0) + '.' : ''));
+    }).filter(Boolean);
+    if (authorNodes.length > 5) authors.push('et al.');
+
+    // Abstract
+    const abstractParts = art.querySelectorAll('AbstractText');
+    let abstract = '';
+    abstractParts.forEach(p => {
+      const label = p.getAttribute('Label');
+      abstract += (label ? label + ': ' : '') + p.textContent + ' ';
+    });
+    abstract = abstract.trim();
+
+    // Journal & year
+    const journal = art.querySelector('Journal Title')?.textContent ||
+                    art.querySelector('ISOAbbreviation')?.textContent || '';
+    const year    = art.querySelector('PubDate Year')?.textContent ||
+                    art.querySelector('PubDate MedlineDate')?.textContent?.slice(0,4) || '';
+
+    results.push({ pmid, title, authors, abstract, journal, year });
+  });
+  return results;
+}
+
+/* ── Claude helper ──────────────────────────────────────────── */
+async function callClaude(systemPrompt, userPrompt) {
+  const key = getClaudeKey();
+  if (!key) throw new Error('Claude API key not configured. Click "⚙️ API Settings" to add your key.');
+
+  const resp = await fetch(CLAUDE_BASE, {
+    method: 'POST',
+    headers: {
+      'Content-Type':      'application/json',
+      'x-api-key':         key,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-allow-browser': 'true',
+    },
+    body: JSON.stringify({
+      model: CLAUDE_MODEL,
+      max_tokens: 2048,
+      system: systemPrompt,
+      messages: [{ role: 'user', content: userPrompt }],
+    }),
+  });
+
+  if (!resp.ok) {
+    const errBody = await resp.text();
+    let errMsg = `Claude API HTTP ${resp.status}`;
+    try {
+      const j = JSON.parse(errBody);
+      errMsg += ': ' + (j?.error?.message || errBody);
+    } catch (_) { errMsg += ': ' + errBody.slice(0, 200); }
+    throw new Error(errMsg);
+  }
+
+  const data = await resp.json();
+  return data?.content?.[0]?.text || '';
+}
+
+/* ══════════════════════════════════════════════════════════════
+   TAB 1 — GAP FINDER
+══════════════════════════════════════════════════════════════ */
+async function runGapFinder() {
+  const query = document.getElementById('gap-query').value.trim();
+  if (!query) { alert('Please enter a search query.'); return; }
+
+  const btn = document.getElementById('gap-btn');
+  btn.disabled = true;
+  showProgress('gap');
+  ['gs1','gs2','gs3','gs4'].forEach(id => setStep(id, ''));
+
+  try {
+    // Step 1 — E-Search
+    setStep('gs1', 'active');
+    const { ids, count } = await pubmedSearch(query, 10);
+    setStep('gs1', 'done');
+
+    if (!ids.length) {
+      showError('gap', `No papers found on PubMed for query: "${query}". Try a different search term.`);
+      btn.disabled = false;
+      return;
+    }
+
+    // Step 2 — E-Fetch
+    setStep('gs2', 'active');
+    const papers = await pubmedFetch(ids);
+    setStep('gs2', 'done');
+
+    if (!papers.length) {
+      showError('gap', 'PubMed returned IDs but could not parse paper details. Please try again.');
+      btn.disabled = false;
+      return;
+    }
+
+    // Step 3 — Claude
+    setStep('gs3', 'active');
+    const papersText = papers.map((p, i) =>
+      `[${i+1}] PMID:${p.pmid}\nTitle: ${p.title}\nAuthors: ${p.authors.join(', ')}\nJournal: ${p.journal} (${p.year})\nAbstract: ${p.abstract || 'Not available'}`
+    ).join('\n\n---\n\n');
+
+    const systemPrompt = `You are an expert nuclear medicine researcher and systematic reviewer. 
+Your task is to perform a rigorous research gap analysis based EXCLUSIVELY on the provided PubMed papers. 
+Do NOT invent or hallucinate any information. Base your analysis solely on what is explicitly stated in the abstracts.
+Format your response in clear Markdown with sections: ## Overview, ## Key Findings, ## Research Gaps, ## Methodological Limitations, ## Future Directions.`;
+
+    const userPrompt = `I searched PubMed for: "${query}"
+The following ${papers.length} most recent papers were retrieved (total results: ${count}):
+
+${papersText}
+
+Please perform a structured research gap analysis based ONLY on these papers. 
+Identify: (1) what has been studied, (2) what is missing or understudied, (3) methodological limitations, (4) suggested future research directions.
+Cite papers by their number [1], [2], etc. as listed above.`;
+
+    const analysis = await callClaude(systemPrompt, userPrompt);
+    setStep('gs3', 'done');
+
+    // Step 4 — Render
+    setStep('gs4', 'active');
+    renderGapResults(papers, count, query, analysis);
+    setStep('gs4', 'done');
+    showResults('gap');
+
+  } catch (err) {
+    showError('gap', err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderGapResults(papers, totalCount, query, analysis) {
+  // Stats
+  document.getElementById('gap-stats').innerHTML = `
+    <div class="stat-chip"><span class="stat-chip-icon">📄</span><div><div class="stat-chip-val">${papers.length}</div><div class="stat-chip-label">Papers retrieved</div></div></div>
+    <div class="stat-chip"><span class="stat-chip-icon">🔢</span><div><div class="stat-chip-val">${totalCount.toLocaleString()}</div><div class="stat-chip-label">Total PubMed results</div></div></div>
+    <div class="stat-chip"><span class="stat-chip-icon">🔍</span><div><div class="stat-chip-val" style="font-size:.85rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(query)}</div><div class="stat-chip-label">Search query</div></div></div>
+  `;
+
+  // Papers
+  const papersHtml = papers.map((p, i) => `
+    <div class="paper-card">
+      <div class="paper-card-header">
+        <div class="paper-title">[${i+1}] ${escHtml(p.title)}</div>
+        <a class="pmid-badge" href="https://pubmed.ncbi.nlm.nih.gov/${p.pmid}/" target="_blank" rel="noopener">
+          PMID ${p.pmid} ↗
+        </a>
+      </div>
+      <div class="paper-authors">
+        👤 ${escHtml(p.authors.join(', ') || 'Authors not available')}
+        ${p.journal ? ' &nbsp;|&nbsp; 📰 ' + escHtml(p.journal) : ''}
+        ${p.year    ? ' &nbsp;|&nbsp; 📅 ' + escHtml(p.year)    : ''}
+      </div>
+      ${p.abstract ? `
+        <div class="paper-abstract collapsed" id="abs-gap-${i}">${escHtml(p.abstract)}</div>
+        <button class="toggle-abstract" onclick="toggleAbstract('abs-gap-${i}', this)">Show abstract ▼</button>
+      ` : '<div class="paper-abstract" style="color:var(--gray-400);font-style:italic">Abstract not available</div>'}
+    </div>
+  `).join('');
+
+  document.getElementById('gap-papers').innerHTML = `
+    <h3 style="font-size:.85rem;font-weight:700;color:var(--gray-600);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;">
+      📄 Retrieved Papers (${papers.length})
+    </h3>
+    <div class="papers-grid">${papersHtml}</div>
+  `;
+
+  // Analysis
+  document.getElementById('gap-analysis-body').innerHTML = markdownToHtml(analysis);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   TAB 2 — REGULATORY TRACKER
+══════════════════════════════════════════════════════════════ */
+async function runRegTracker() {
+  const query = document.getElementById('reg-query').value.trim();
+  if (!query) { alert('Please enter a radiopharmaceutical name.'); return; }
+
+  const btn = document.getElementById('reg-btn');
+  btn.disabled = true;
+  showProgress('reg');
+  ['rs1','rs2','rs3','rs4'].forEach(id => setStep(id, ''));
+
+  try {
+    // Step 1 — ClinicalTrials API v2
+    setStep('rs1', 'active');
+    const trials = await fetchClinicalTrials(query);
+    setStep('rs1', 'done');
+
+    // Step 2 — Parse
+    setStep('rs2', 'active');
+    // (parsing done inside fetchClinicalTrials)
+    setStep('rs2', 'done');
+
+    if (!trials.length) {
+      showError('reg', `No clinical trials found on ClinicalTrials.gov for: "${query}". Try a broader term (e.g. "Lutetium" instead of "177Lu-PSMA-617").`);
+      btn.disabled = false;
+      return;
+    }
+
+    // Step 3 — Claude
+    setStep('rs3', 'active');
+    const trialsText = trials.map((t, i) =>
+      `[${i+1}] NCT: ${t.nctId}\nTitle: ${t.title}\nStatus: ${t.status}\nPhase: ${t.phase}\nConditions: ${t.conditions}\nInterventions: ${t.interventions}\nSponsor: ${t.sponsor}\nEnrollment: ${t.enrollment}\nStart: ${t.startDate} | Completion: ${t.completionDate}\nLocations: ${t.locations}`
+    ).join('\n\n---\n\n');
+
+    const systemPrompt = `You are a regulatory affairs expert specializing in radiopharmaceuticals and nuclear medicine.
+Analyze the provided ClinicalTrials.gov data and synthesize the current regulatory and clinical development status.
+Base your analysis EXCLUSIVELY on the provided trial data. Do NOT invent information.
+Format in Markdown with sections: ## Development Overview, ## Phase Distribution, ## Key Sponsors & Collaborators, ## Regulatory Pathway Assessment, ## Gaps & Opportunities.`;
+
+    const userPrompt = `ClinicalTrials.gov search for: "${query}"
+Found ${trials.length} trials. Here is the data:
+
+${trialsText}
+
+Please synthesize: (1) overall development stage, (2) phase distribution, (3) key sponsors, (4) regulatory pathway assessment, (5) gaps and opportunities.`;
+
+    const analysis = await callClaude(systemPrompt, userPrompt);
+    setStep('rs3', 'done');
+
+    // Step 4 — Render
+    setStep('rs4', 'active');
+    renderRegResults(trials, query, analysis);
+    setStep('rs4', 'done');
+    showResults('reg');
+
+  } catch (err) {
+    showError('reg', err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function fetchClinicalTrials(query) {
+  // ClinicalTrials.gov API v2
+  const url = `${CT_BASE}?query.term=${encodeURIComponent(query)}&pageSize=20&format=json&filter.overallStatus=RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION,NOT_YET_RECRUITING,COMPLETED`;
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(`ClinicalTrials.gov API HTTP ${resp.status}`);
+  const data = await resp.json();
+  const studies = data?.studies || [];
+
+  return studies.map(s => {
+    const p = s.protocolSection || {};
+    const id   = p.identificationModule || {};
+    const stat = p.statusModule || {};
+    const desc = p.descriptionModule || {};
+    const cond = p.conditionsModule || {};
+    const arms = p.armsInterventionsModule || {};
+    const spon = p.sponsorCollaboratorsModule || {};
+    const des  = p.designModule || {};
+    const cont = p.contactsLocationsModule || {};
+
+    const interventions = (arms.interventions || [])
+      .map(i => `${i.type || ''}: ${i.name || ''}`)
+      .slice(0, 3).join('; ') || 'N/A';
+
+    const locations = (cont.locations || [])
+      .slice(0, 3)
+      .map(l => [l.city, l.country].filter(Boolean).join(', '))
+      .join('; ') || 'N/A';
+
+    return {
+      nctId:          id.nctId || '',
+      title:          id.briefTitle || id.officialTitle || 'No title',
+      status:         stat.overallStatus || 'Unknown',
+      phase:          (des.phases || []).join(', ') || 'N/A',
+      conditions:     (cond.conditions || []).slice(0,3).join(', ') || 'N/A',
+      interventions,
+      sponsor:        spon.leadSponsor?.name || 'N/A',
+      enrollment:     des.enrollmentInfo?.count || 'N/A',
+      startDate:      stat.startDateStruct?.date || 'N/A',
+      completionDate: stat.primaryCompletionDateStruct?.date || stat.completionDateStruct?.date || 'N/A',
+      locations,
+      briefSummary:   desc.briefSummary?.slice(0, 300) || '',
+    };
+  });
+}
+
+function statusBadgeClass(status) {
+  const s = (status || '').toUpperCase();
+  if (s.includes('RECRUITING'))       return 'badge-recruiting';
+  if (s.includes('ACTIVE'))           return 'badge-active';
+  if (s.includes('COMPLETED'))        return 'badge-completed';
+  return 'badge-other';
+}
+
+function renderRegResults(trials, query, analysis) {
+  const recruiting = trials.filter(t => t.status.toUpperCase().includes('RECRUITING')).length;
+  const phases = [...new Set(trials.map(t => t.phase).filter(p => p && p !== 'N/A'))];
+
+  document.getElementById('reg-stats').innerHTML = `
+    <div class="stat-chip"><span class="stat-chip-icon">🏥</span><div><div class="stat-chip-val">${trials.length}</div><div class="stat-chip-label">Trials found</div></div></div>
+    <div class="stat-chip"><span class="stat-chip-icon">🟢</span><div><div class="stat-chip-val">${recruiting}</div><div class="stat-chip-label">Recruiting</div></div></div>
+    <div class="stat-chip"><span class="stat-chip-icon">🔬</span><div><div class="stat-chip-val">${phases.length ? phases.join(', ') : 'N/A'}</div><div class="stat-chip-label">Phases</div></div></div>
+  `;
+
+  const trialsHtml = trials.map((t, i) => `
+    <div class="trial-card">
+      <div class="trial-header">
+        <div class="trial-title">[${i+1}] ${escHtml(t.title)}</div>
+        <div class="trial-badges">
+          <span class="badge ${statusBadgeClass(t.status)}">${escHtml(t.status.replace(/_/g,' '))}</span>
+          ${t.phase && t.phase !== 'N/A' ? `<span class="badge badge-phase">${escHtml(t.phase)}</span>` : ''}
+        </div>
+      </div>
+      <div class="trial-meta">
+        <span>🏷️ ${escHtml(t.nctId)}</span>
+        <span>👥 Enroll: ${escHtml(String(t.enrollment))}</span>
+        <span>📅 Start: ${escHtml(t.startDate)}</span>
+        <span>🏢 ${escHtml(t.sponsor)}</span>
+      </div>
+      <div style="font-size:.8rem;color:var(--gray-600);margin-bottom:6px;">
+        🎯 <strong>Conditions:</strong> ${escHtml(t.conditions)} &nbsp;|&nbsp;
+        💊 <strong>Interventions:</strong> ${escHtml(t.interventions)}
+      </div>
+      ${t.locations !== 'N/A' ? `<div style="font-size:.78rem;color:var(--gray-400);">📍 ${escHtml(t.locations)}</div>` : ''}
+      <div style="margin-top:8px;">
+        <a class="trial-link" href="https://clinicaltrials.gov/study/${t.nctId}" target="_blank" rel="noopener">
+          View on ClinicalTrials.gov ↗
+        </a>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('reg-trials').innerHTML = `
+    <h3 style="font-size:.85rem;font-weight:700;color:var(--gray-600);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;">
+      🏥 Clinical Trials (${trials.length})
+    </h3>
+    ${trialsHtml}
+  `;
+
+  document.getElementById('reg-analysis-body').innerHTML = markdownToHtml(analysis);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   TAB 3 — HOT TOPIC DETECTOR
+══════════════════════════════════════════════════════════════ */
+async function runHotTopics() {
+  const btn = document.getElementById('hot-btn');
+  btn.disabled = true;
+  showProgress('hot');
+  ['hs1','hs2','hs3','hs4','hs5'].forEach(id => setStep(id, ''));
+
+  try {
+    // Step 1 — Query all topics
+    setStep('hs1', 'active');
+    const topicResults = [];
+
+    for (const topic of HOT_QUERIES) {
+      try {
+        const { ids, count } = await pubmedSearch(topic.query, 3, 90);
+        topicResults.push({ ...topic, ids, count, papers: [] });
+      } catch (e) {
+        topicResults.push({ ...topic, ids: [], count: 0, papers: [], error: e.message });
+      }
+      // Small delay to respect NCBI rate limits (3 req/sec without API key)
+      await new Promise(r => setTimeout(r, 350));
+    }
+    setStep('hs1', 'done');
+
+    // Step 2 — Fetch papers for top 5 topics
+    setStep('hs2', 'active');
+    const sorted = [...topicResults].sort((a, b) => b.count - a.count);
+    const top5 = sorted.slice(0, 5);
+
+    for (const topic of top5) {
+      if (topic.ids.length) {
+        try {
+          topic.papers = await pubmedFetch(topic.ids);
+          await new Promise(r => setTimeout(r, 350));
+        } catch (e) {
+          topic.papers = [];
+        }
+      }
+    }
+    setStep('hs2', 'done');
+
+    // Step 3 — Rank
+    setStep('hs3', 'active');
+    // Already sorted above
+    setStep('hs3', 'done');
+
+    // Step 4 — Claude
+    setStep('hs4', 'active');
+    const topicsText = top5.map((t, i) => {
+      const papersSnippet = t.papers.map((p, j) =>
+        `  [${j+1}] PMID:${p.pmid} — ${p.title} (${p.year})`
+      ).join('\n');
+      return `### ${i+1}. ${t.label} (${t.count} papers in last 90 days)\nQuery used: "${t.query}"\nRecent papers:\n${papersSnippet || '  No papers retrieved'}`;
+    }).join('\n\n');
+
+    const systemPrompt = `You are a leading expert in nuclear medicine and molecular imaging research trends.
+Analyze the provided PubMed publication data and identify emerging trends.
+Base your analysis EXCLUSIVELY on the provided data. Do NOT invent information.
+Format in Markdown with sections: ## Executive Summary, ## Top 5 Hot Topics Analysis, ## Cross-Topic Synergies, ## Clinical Translation Outlook, ## Recommended Focus Areas.`;
+
+    const userPrompt = `PubMed analysis of nuclear medicine topics — last 90 days:
+
+${topicsText}
+
+Please analyze these trends and provide: (1) executive summary of the nuclear medicine research landscape, (2) analysis of each hot topic, (3) cross-topic synergies, (4) clinical translation outlook, (5) recommended focus areas for researchers.`;
+
+    const analysis = await callClaude(systemPrompt, userPrompt);
+    setStep('hs4', 'done');
+
+    // Step 5 — Render
+    setStep('hs5', 'active');
+    renderHotTopics(top5, topicResults, analysis);
+    setStep('hs5', 'done');
+    showResults('hot');
+
+  } catch (err) {
+    showError('hot', err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderHotTopics(top5, allTopics, analysis) {
+  const totalPapers = allTopics.reduce((s, t) => s + t.count, 0);
+  const maxCount = top5[0]?.count || 1;
+
+  document.getElementById('hot-stats').innerHTML = `
+    <div class="stat-chip"><span class="stat-chip-icon">🔥</span><div><div class="stat-chip-val">5</div><div class="stat-chip-label">Hot topics identified</div></div></div>
+    <div class="stat-chip"><span class="stat-chip-icon">📊</span><div><div class="stat-chip-val">${totalPapers.toLocaleString()}</div><div class="stat-chip-label">Total papers (90d)</div></div></div>
+    <div class="stat-chip"><span class="stat-chip-icon">📅</span><div><div class="stat-chip-val">90 days</div><div class="stat-chip-label">Time window</div></div></div>
+    <div class="stat-chip"><span class="stat-chip-icon">🔍</span><div><div class="stat-chip-val">${allTopics.length}</div><div class="stat-chip-label">Queries run</div></div></div>
+  `;
+
+  const topicsHtml = top5.map((t, i) => {
+    const barWidth = Math.round((t.count / maxCount) * 100);
+    const papersLinks = t.papers.map(p => `
+      <a class="topic-paper-link"
+         href="https://pubmed.ncbi.nlm.nih.gov/${p.pmid}/"
+         target="_blank" rel="noopener">
+        PMID ${p.pmid}: ${escHtml(p.title.slice(0, 90))}${p.title.length > 90 ? '…' : ''} (${p.year || '?'})
+      </a>
+    `).join('');
+
+    return `
+      <div class="hot-topic-card">
+        <div class="hot-topic-header">
+          <div class="topic-rank">${i+1}</div>
+          <div class="topic-name">${escHtml(t.label)}</div>
+          <div class="topic-count">${t.count.toLocaleString()} papers / 90d</div>
+        </div>
+        <div style="background:var(--gray-100);border-radius:20px;height:8px;margin-bottom:12px;overflow:hidden;">
+          <div style="background:linear-gradient(90deg,var(--teal),var(--blue-light));height:100%;width:${barWidth}%;border-radius:20px;transition:width .6s ease;"></div>
+        </div>
+        <div style="font-size:.78rem;color:var(--gray-400);margin-bottom:8px;">Query: <em>${escHtml(t.query)}</em></div>
+        ${papersLinks ? `<div class="topic-papers">${papersLinks}</div>` : '<div style="font-size:.8rem;color:var(--gray-400);">No recent papers retrieved</div>'}
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('hot-topics-list').innerHTML = `
+    <h3 style="font-size:.85rem;font-weight:700;color:var(--gray-600);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;">
+      🔥 Top 5 Hot Topics (Last 90 Days)
+    </h3>
+    ${topicsHtml}
+  `;
+
+  document.getElementById('hot-analysis-body').innerHTML = markdownToHtml(analysis);
+}
+
+/* ── Abstract toggle ────────────────────────────────────────── */
+function toggleAbstract(id, btn) {
+  const el = document.getElementById(id);
+  if (el.classList.contains('collapsed')) {
+    el.classList.remove('collapsed');
+    btn.textContent = 'Hide abstract ▲';
+  } else {
+    el.classList.add('collapsed');
+    btn.textContent = 'Show abstract ▼';
+  }
+}
+
+/* ── Init ───────────────────────────────────────────────────── */
+(function init() {
+  const savedKey = sessionStorage.getItem('claude_key');
+  if (savedKey) setApiStatus('ok', 'Key loaded from session ✓');
+})();
+</script>
+</body>
+</html>
